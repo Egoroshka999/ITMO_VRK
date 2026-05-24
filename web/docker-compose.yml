@@ -1,0 +1,15 @@
+services:
+  strela-pharmacy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: strela-pharmacy
+    command: npm run start -- --host 0.0.0.0 --port 4200 --poll 2000
+    ports:
+      - "4200:4200"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    environment:
+      CHOKIDAR_USEPOLLING: "true"
+      NG_CLI_ANALYTICS: "false"

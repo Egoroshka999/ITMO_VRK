@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: strela-postgres
+    environment:
+      POSTGRES_DB: strela
+      POSTGRES_USER: strela
+      POSTGRES_PASSWORD: strela
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U strela -d strela"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: strela-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE: postgres://strela:strela@postgres:5432/strela?sslmode=disable
+      JWT_SECRET: local-dev-secret
+      PASSPORT_ENCRYPTION_KEY: ${PASSPORT_ENCRYPTION_KEY:-local-dev-passport-encryption-key-change-me}
+      FACE_SERVICE_URL: http://host.docker.internal:8000
+    ports:
+      - "8080:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

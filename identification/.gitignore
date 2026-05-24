@@ -1,0 +1,6 @@
+__pycache__/
+.pytest_cache/
+.venv/
+poetry.lock
+models/
+qdrant_data/

@@ -1,0 +1,475 @@
+.shell {
+    display: grid;
+    grid-template-columns: minmax(320px, 42vw) minmax(0, 1fr);
+    min-height: 100vh;
+    background: #f8fafc;
+    color: #111827;
+}
+
+.camera-panel {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    background: #050505;
+    overflow: hidden;
+}
+
+.camera-frame {
+    width: min(42vw, 75vh);
+    height: min(100vh, 56vw);
+    min-width: 320px;
+    max-width: 100%;
+    max-height: 100vh;
+    aspect-ratio: 3 / 4;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    background: #000;
+}
+
+.camera-video {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.captured-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.camera-video.visible {
+    display: block;
+}
+
+.camera-message {
+    position: absolute;
+    color: #fff;
+    font-size: 18px;
+    text-align: center;
+    padding: 24px;
+}
+
+.overlay-hint {
+    left: 50%;
+    bottom: 104px;
+    transform: translateX(-50%);
+    width: min(320px, 80%);
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.72);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.capture-button {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    width: 68px;
+    height: 68px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    border: 3px solid #fff;
+    background: rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+}
+
+.capture-button::after {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.capture-button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.work-panel {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow: auto;
+}
+
+.topbar,
+.customer-card,
+.order-header,
+.order-summary,
+.order-actions,
+.med-row,
+.modal-actions {
+    display: flex;
+    align-items: center;
+}
+
+.topbar {
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.eyebrow {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+h1,
+h2 {
+    margin: 0;
+    letter-spacing: 0;
+}
+
+h1 {
+    font-size: 28px;
+}
+
+h2 {
+    font-size: 20px;
+}
+
+.ghost-button,
+.secondary-button,
+.issue-button {
+    min-height: 44px;
+    border-radius: 8px;
+    padding: 0 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ghost-button {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+}
+
+.customer-card,
+.order-card,
+.empty-state,
+.modal-card {
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.customer-card {
+    gap: 14px;
+    padding: 16px;
+}
+
+.avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.customer-info {
+    min-width: 0;
+}
+
+.customer-name {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.customer-contact,
+.customer-balance,
+.order-meta {
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.state-line {
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-weight: 700;
+}
+
+.state-line.error {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.state-line.notice {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.empty-state {
+    padding: 28px;
+}
+
+.empty-state.compact {
+    padding: 18px;
+}
+
+.empty-title {
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.empty-copy {
+    margin-top: 8px;
+    color: #64748b;
+}
+
+.orders-layout {
+    display: grid;
+    gap: 12px;
+}
+
+.tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tabs button {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    min-height: 36px;
+    padding: 0 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.tabs button.active {
+    border-color: #2563eb;
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.order-card {
+    padding: 18px;
+}
+
+.order-header,
+.order-summary {
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.status-chip {
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.med-list {
+    list-style: none;
+    padding: 0;
+    margin: 18px 0 0;
+    border-top: 1px solid #e2e8f0;
+}
+
+.med-row {
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.med-name {
+    font-weight: 800;
+}
+
+.med-status {
+    margin-top: 4px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.med-status.rx-needed {
+    color: #b45309;
+}
+
+.med-status.rx-found {
+    color: #15803d;
+}
+
+.med-money {
+    min-width: 88px;
+    text-align: right;
+    color: #475569;
+}
+
+.order-summary {
+    padding-top: 16px;
+    font-size: 18px;
+}
+
+.order-actions {
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.secondary-button {
+    border: 1px solid #2563eb;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+.issue-button {
+    border: 1px solid #16a34a;
+    background: #16a34a;
+    color: #fff;
+}
+
+.secondary-button:disabled,
+.issue-button:disabled,
+.ghost-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.modal-backdrop,
+.modal-shell,
+.busy-overlay {
+    position: fixed;
+    inset: 0;
+}
+
+.busy-overlay {
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    background: rgba(15, 23, 42, 0.5);
+    cursor: wait;
+}
+
+.busy-card {
+    min-width: 240px;
+    border-radius: 8px;
+    background: #fff;
+    color: #111827;
+    padding: 22px;
+    display: grid;
+    place-items: center;
+    gap: 12px;
+    font-weight: 800;
+    box-shadow: 0 18px 50px rgba(15, 23, 42, 0.28);
+}
+
+.spinner {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 4px solid #dbeafe;
+    border-top-color: #2563eb;
+    animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.modal-backdrop {
+    background: rgba(15, 23, 42, 0.46);
+    z-index: 10;
+}
+
+.modal-shell {
+    z-index: 11;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.modal-card {
+    width: min(560px, 100%);
+    padding: 22px;
+}
+
+.modal-card p {
+    color: #475569;
+}
+
+.confirm-section {
+    margin-top: 16px;
+}
+
+.confirm-title {
+    font-size: 13px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.confirm-title.success {
+    color: #15803d;
+}
+
+.confirm-title.warning {
+    color: #b45309;
+}
+
+.confirm-title.muted {
+    color: #64748b;
+}
+
+.confirm-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    border-top: 1px solid #e2e8f0;
+}
+
+.confirm-list li {
+    display: grid;
+    gap: 4px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.confirm-list span {
+    font-weight: 800;
+}
+
+.confirm-list small {
+    color: #64748b;
+}
+
+.modal-actions {
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+@media (max-width: 900px) {
+    .shell {
+        grid-template-columns: 1fr;
+    }
+
+    .camera-panel {
+        min-height: 56vh;
+    }
+
+    .camera-frame {
+        width: min(100vw, 42vh);
+        height: min(56vh, 133.333vw);
+        min-width: 0;
+    }
+}

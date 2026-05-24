@@ -1,0 +1,9 @@
+DROP TABLE IF EXISTS product_xrefs;
+
+DROP TABLE IF EXISTS lists;
+
+DROP TABLE IF EXISTS pharmacies;
+
+DROP TABLE IF EXISTS products;
+
+DROP TABLE IF EXISTS users;

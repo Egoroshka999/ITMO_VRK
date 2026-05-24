@@ -1,0 +1,151 @@
+<main class="shell">
+    <section class="camera-panel" aria-label="Камера">
+        <div class="camera-frame" (click)="capturedPhotoUrl ? resetClient() : startCamera()">
+            <img class="captured-photo" *ngIf="capturedPhotoUrl" [src]="capturedPhotoUrl" alt="Фото клиента">
+            <video #video class="camera-video" [class.visible]="cameraOn && !capturedPhotoUrl" autoplay muted playsinline></video>
+            <div class="camera-message" *ngIf="!cameraOn">Нажмите для включения камеры</div>
+            <div class="camera-message overlay-hint" *ngIf="capturedPhotoUrl">Нажмите на фото для следующего клиента</div>
+        </div>
+        <canvas #canvas hidden></canvas>
+        <button class="capture-button" type="button" (click)="capture()" [disabled]="loading"
+            [attr.aria-label]="capturedPhotoUrl ? 'Следующий клиент' : (cameraOn ? 'Сделать фото' : 'Включить камеру')"></button>
+    </section>
+
+    <section class="work-panel" aria-label="Выдача заказов">
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">Аптечная касса</div>
+                <h1>Выдача по биометрии</h1>
+            </div>
+        </header>
+
+        <div class="state-line error" *ngIf="error">{{ error }}</div>
+        <div class="state-line notice" *ngIf="notice && !error">{{ notice }}</div>
+
+        <section class="empty-state" *ngIf="!profile">
+            <div class="empty-title">Ожидание клиента</div>
+            <div class="empty-copy">Откройте камеру и сделайте фото для поиска профиля и активных заказов.</div>
+        </section>
+
+        <ng-container *ngIf="profile">
+            <section class="customer-card">
+                <div class="avatar">{{ profile.name.slice(0, 1) }}</div>
+                <div class="customer-info">
+                    <div class="customer-name">{{ profile.name }}</div>
+                    <div class="customer-contact">{{ profile.phone }} · {{ profile.email }}</div>
+                    <div class="customer-balance">Бонусы: {{ profile.balance }}</div>
+                </div>
+            </section>
+
+            <section class="orders-layout" *ngIf="orders.length; else noOrders">
+                <nav class="tabs" aria-label="Заказы">
+                    <button *ngFor="let order of orders; let i = index" type="button" (click)="select(i)"
+                        [class.active]="i === activeIndex">
+                        #{{ order.id }}
+                    </button>
+                </nav>
+
+                <article class="order-card" *ngIf="activeOrder as order">
+                    <div class="order-header">
+                        <div>
+                            <h2>Заказ #{{ order.id }}</h2>
+                            <div class="order-meta">{{ order.pharmacy_name }} · {{ order.pharmacy_address }}</div>
+                        </div>
+                        <div class="status-chip">{{ order.status }}</div>
+                    </div>
+
+                    <ul class="med-list">
+                        <li class="med-row" *ngFor="let item of order.items">
+                            <div>
+                                <div class="med-name">{{ item.product_name }}</div>
+                                <div class="med-status" [class.rx-found]="item.prescription"
+                                    [class.rx-needed]="item.requires_prescription && !item.prescription">
+                                    <ng-container *ngIf="!item.requires_prescription">Рецепт не требуется</ng-container>
+                                    <ng-container *ngIf="item.requires_prescription && item.prescription">Рецепт найден</ng-container>
+                                    <ng-container *ngIf="item.requires_prescription && !item.prescription">Требуется рецепт</ng-container>
+                                </div>
+                            </div>
+                            <div class="med-money">
+                                <div>x{{ item.quantity }}</div>
+                                <strong>{{ formatMoney(item.line_amount) }}</strong>
+                            </div>
+                        </li>
+                    </ul>
+
+                    <div class="order-summary">
+                        <span>Итого</span>
+                        <strong>{{ formatMoney(order.total_amount) }}</strong>
+                    </div>
+
+                    <div class="order-actions">
+                        <button class="secondary-button" type="button" (click)="loadPrescriptions()"
+                            [disabled]="loading || !hasPrescriptionItems(order)">
+                            Получить рецепты
+                        </button>
+                        <button class="issue-button" type="button" (click)="issue()" [disabled]="issueDisabled()">
+                            Выдать
+                        </button>
+                    </div>
+                </article>
+            </section>
+        </ng-container>
+
+        <ng-template #noOrders>
+            <section class="empty-state compact">
+                <div class="empty-title">Активных заказов нет</div>
+            </section>
+        </ng-template>
+    </section>
+
+    <div class="busy-overlay" *ngIf="loading" aria-live="assertive" aria-busy="true">
+        <div class="busy-card">
+            <div class="spinner"></div>
+            <div>{{ loadingText || 'Загрузка' }}</div>
+        </div>
+    </div>
+
+    <div class="modal-backdrop" *ngIf="confirmationOpen" (click)="closeConfirmation()"></div>
+    <div class="modal-shell" *ngIf="confirmationOpen" role="dialog" aria-modal="true">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+            <h2>Подтверждение выдачи</h2>
+            <p>Проверьте рецепты и подтвердите выдачу заказа клиенту.</p>
+
+            <section class="confirm-section" *ngIf="foundPrescriptionItems().length">
+                <div class="confirm-title success">Найдено в реестре электронных рецептов</div>
+                <ul class="confirm-list">
+                    <li *ngFor="let item of foundPrescriptionItems()">
+                        <span>{{ item.product_name }} · x{{ item.quantity }}</span>
+                        <small>{{ item.prescription?.id }} · GTIN {{ item.prescription?.gtin }}</small>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="confirm-section" *ngIf="missingPrescriptionItems().length">
+                <div class="confirm-title warning">Требуется подтверждение бумажного рецепта</div>
+                <ul class="confirm-list">
+                    <li *ngFor="let item of missingPrescriptionItems()">
+                        <span>{{ item.product_name }} · x{{ item.quantity }}</span>
+                        <small>Электронный рецепт не найден</small>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="confirm-section" *ngIf="nonPrescriptionItems().length">
+                <div class="confirm-title muted">Без рецепта</div>
+                <ul class="confirm-list">
+                    <li *ngFor="let item of nonPrescriptionItems()">
+                        <span>{{ item.product_name }} · x{{ item.quantity }}</span>
+                        <small>Рецепт не требуется</small>
+                    </li>
+                </ul>
+            </section>
+
+            <div class="modal-actions">
+                <button class="secondary-button" type="button" (click)="closeConfirmation()">Отмена</button>
+                <button class="issue-button" type="button" (click)="confirmIssue()">
+                    Подтвердить выдачу
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
